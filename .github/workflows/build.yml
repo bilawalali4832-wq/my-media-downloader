@@ -1,0 +1,21 @@
+name: Build Windows App
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow customtkinter yt-dlp instaloader pyinstaller
+      - run: |
+          pyinstaller --noconfirm --onedir --windowed --icon "logo.ico" --collect-all customtkinter --name "MyDownloader" app_pro.py
+          Copy-Item "logo.ico","logo.png" "dist\MyDownloader\" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyDownloader-Windows
+          path: dist/MyDownloader
